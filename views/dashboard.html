@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="KLE Tech University Bulk Email Automation Admin Dashboard">
+  <title>Dashboard | KLE Tech Email System</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Sidebar Overlay (mobile) -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- Email Preview Modal -->
+  <div class="modal-overlay" id="previewModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3><i class="bi bi-eye"></i> Email Preview</h3>
+        <button class="modal-close" id="closePreviewModal"><i class="bi bi-x-lg"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="email-preview-container">
+          <div class="email-preview-header">
+            <div class="field">
+              <span class="field-label">From:</span>
+              <span class="field-value" id="previewFrom">KLE Technological University</span>
+            </div>
+            <div class="field">
+              <span class="field-label">To:</span>
+              <span class="field-value" id="previewTo">02fe25bcs044@kletech.ac.in</span>
+            </div>
+            <div class="field">
+              <span class="field-label">Subject:</span>
+              <span class="field-value" id="previewSubject">—</span>
+            </div>
+          </div>
+          <div class="email-preview-body" id="previewBody">
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="closePreviewBtn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="dashboard-layout">
+    <!-- ═══ SIDEBAR ═══ -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-logo">
+          <i class="bi bi-envelope-paper-fill"></i>
+        </div>
+        <div class="sidebar-brand">
+          <h2>KLE Tech</h2>
+          <p>Email Automation</p>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section-title">Main</div>
+        <a class="nav-item active" data-section="upload" id="nav-upload">
+          <i class="bi bi-cloud-arrow-up"></i>
+          <span>Upload SRNs</span>
+        </a>
+        <a class="nav-item" data-section="students" id="nav-students">
+          <i class="bi bi-people"></i>
+          <span>Student List</span>
+          <span class="nav-badge hidden" id="studentCount">0</span>
+        </a>
+        <a class="nav-item" data-section="compose" id="nav-compose">
+          <i class="bi bi-pencil-square"></i>
+          <span>Compose Email</span>
+        </a>
+
+        <div class="nav-section-title">Activity</div>
+        <a class="nav-item" data-section="logs" id="nav-logs">
+          <i class="bi bi-clock-history"></i>
+          <span>Email Logs</span>
+        </a>
+        <a class="nav-item" data-section="scheduled" id="nav-scheduled">
+          <i class="bi bi-calendar-event"></i>
+          <span>Scheduled</span>
+        </a>
+
+        <div class="nav-section-title">System</div>
+        <a class="nav-item" data-section="settings" id="nav-settings">
+          <i class="bi bi-gear"></i>
+          <span>Settings</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a class="nav-item" id="logoutBtn">
+          <i class="bi bi-box-arrow-left"></i>
+          <span>Sign Out</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- ═══ MAIN CONTENT ═══ -->
+    <main class="main-content">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-toggle" id="menuToggle">
+            <i class="bi bi-list"></i>
+          </button>
+          <div>
+            <h1 id="pageTitle">Upload SRNs</h1>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <button class="topbar-btn" id="themeToggle" title="Toggle dark mode">
+            <i class="bi bi-moon-stars-fill"></i>
+          </button>
+          <div class="admin-badge">
+            <i class="bi bi-shield-check"></i>
+            <span>Admin</span>
+          </div>
+        </div>
+      </header>
+
+      <div class="page-content">
+        <!-- ─── Stats ────────────────────────────── -->
+        <div class="stats-grid" id="statsGrid">
+          <div class="stat-card">
+            <div class="stat-icon blue"><i class="bi bi-people-fill"></i></div>
+            <div class="stat-info">
+              <h3 id="statStudents">0</h3>
+              <p>Total Students</p>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon green"><i class="bi bi-check-circle-fill"></i></div>
+            <div class="stat-info">
+              <h3 id="statSent">0</h3>
+              <p>Emails Sent</p>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon red"><i class="bi bi-x-circle-fill"></i></div>
+            <div class="stat-info">
+              <h3 id="statFailed">0</h3>
+              <p>Failed</p>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon orange"><i class="bi bi-clock-fill"></i></div>
+            <div class="stat-info">
+              <h3 id="statScheduled">0</h3>
+              <p>Scheduled</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- ═══ SECTION: Upload SRNs ═══ -->
+        <div class="content-section active" id="section-upload">
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+            <!-- File Upload Card -->
+            <div class="card">
+              <div class="card-header">
+                <h3><i class="bi bi-file-earmark-arrow-up"></i> File Upload</h3>
+              </div>
+              <div class="card-body">
+                <div class="upload-area" id="uploadArea">
+                  <div class="upload-icon">
+                    <i class="bi bi-cloud-arrow-up"></i>
+                  </div>
+                  <h4>Drag & drop your file here</h4>
+                  <p>or <span class="browse-link">browse files</span></p>
+                  <p style="margin-top: 0.5rem; font-size: 0.75rem;">Supports CSV, TXT, XLSX (Max 5MB)</p>
+                  <input type="file" id="fileInput" accept=".csv,.txt,.xlsx,.xls">
+                  <div class="file-info" id="fileInfo">
+                    <i class="bi bi-file-earmark-check"></i>
+                    <span id="fileName">file.csv</span>
+                    <i class="bi bi-x-circle-fill file-remove" id="fileRemove"></i>
+                  </div>
+                </div>
+                <button class="btn btn-primary w-100 mt-2" id="uploadBtn" disabled>
+                  <i class="bi bi-upload"></i> Process File
+                </button>
+              </div>
+            </div>
+
+            <!-- Manual Input Card -->
+            <div class="card">
+              <div class="card-header">
+                <h3><i class="bi bi-keyboard"></i> Manual Input</h3>
+              </div>
+              <div class="card-body">
+                <div class="form-group">
+                  <label for="manualSRNs">Enter SRNs (one per line or comma-separated)</label>
+                  <textarea class="form-control" id="manualSRNs" rows="8"
+                    placeholder="02FE25BCS044&#10;02FE25BCS045&#10;02FE25BCS046&#10;..."></textarea>
+                </div>
+                <button class="btn btn-primary w-100" id="manualBtn">
+                  <i class="bi bi-check-circle"></i> Process SRNs
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Processing Result -->
+          <div class="card mt-2 hidden" id="uploadResult">
+            <div class="card-header">
+              <h3><i class="bi bi-clipboard-data"></i> Processing Results</h3>
+              <button class="btn btn-sm btn-success" id="addToListBtn">
+                <i class="bi bi-plus-circle"></i> Add to Student List
+              </button>
+            </div>
+            <div class="card-body">
+              <div class="stats-grid" style="margin-bottom: 1rem;">
+                <div class="stat-card" style="padding: 1rem;">
+                  <div class="stat-icon blue" style="width: 36px; height: 36px; font-size: 1rem;"><i class="bi bi-hash"></i></div>
+                  <div class="stat-info"><h3 id="resultTotal" style="font-size: 1.25rem;">0</h3><p>Total Entries</p></div>
+                </div>
+                <div class="stat-card" style="padding: 1rem;">
+                  <div class="stat-icon green" style="width: 36px; height: 36px; font-size: 1rem;"><i class="bi bi-check2"></i></div>
+                  <div class="stat-info"><h3 id="resultValid" style="font-size: 1.25rem;">0</h3><p>Valid</p></div>
+                </div>
+                <div class="stat-card" style="padding: 1rem;">
+                  <div class="stat-icon orange" style="width: 36px; height: 36px; font-size: 1rem;"><i class="bi bi-files"></i></div>
+                  <div class="stat-info"><h3 id="resultDuplicates" style="font-size: 1.25rem;">0</h3><p>Duplicates</p></div>
+                </div>
+                <div class="stat-card" style="padding: 1rem;">
+                  <div class="stat-icon red" style="width: 36px; height: 36px; font-size: 1rem;"><i class="bi bi-exclamation"></i></div>
+                  <div class="stat-info"><h3 id="resultInvalid" style="font-size: 1.25rem;">0</h3><p>Invalid</p></div>
+                </div>
+              </div>
+              <div class="table-container" id="resultTableContainer" style="max-height: 300px; overflow-y: auto;">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>SRN</th>
+                      <th>Email</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="resultTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ═══ SECTION: Student List ═══ -->
+        <div class="content-section" id="section-students">
+          <div class="card">
+            <div class="card-header">
+              <h3><i class="bi bi-people-fill"></i> Student Email List</h3>
+              <div class="d-flex gap-1 align-center">
+                <div class="search-bar">
+                  <i class="bi bi-search"></i>
+                  <input type="text" id="studentSearch" placeholder="Search SRN or email...">
+                </div>
+                <button class="btn btn-sm btn-secondary" id="downloadCSVBtn" title="Download as CSV">
+                  <i class="bi bi-download"></i> CSV
+                </button>
+                <button class="btn btn-sm btn-success" id="saveStudentsDbBtn" title="Save to Database">
+                  <i class="bi bi-cloud-check"></i> Save
+                </button>
+                <button class="btn btn-sm btn-danger" id="clearStudentsBtn" title="Clear all">
+                  <i class="bi bi-trash3"></i>
+                </button>
+              </div>
+            </div>
+            <div class="card-body" style="padding: 0;">
+              <div id="studentListEmpty" class="empty-state">
+                <i class="bi bi-inbox"></i>
+                <h4>No students added yet</h4>
+                <p>Upload a file or manually enter SRNs to get started</p>
+              </div>
+              <div class="table-container hidden" id="studentTableContainer" style="max-height: 500px; overflow-y: auto;">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th style="width: 50px;">#</th>
+                      <th>SRN</th>
+                      <th>Email</th>
+                      <th style="width: 80px;">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="studentTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="card-footer d-flex justify-between align-center hidden" id="studentFooter">
+              <span style="font-size: 0.8125rem; color: var(--text-secondary);">
+                Showing <strong id="showingCount">0</strong> students
+              </span>
+              <button class="btn btn-sm btn-primary" id="goComposeBtn">
+                <i class="bi bi-envelope"></i> Compose Email for All
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ═══ SECTION: Compose Email ═══ -->
+        <div class="content-section" id="section-compose">
+          <div class="card">
+            <div class="card-header">
+              <h3><i class="bi bi-pencil-square"></i> Compose Email</h3>
+              <div class="d-flex gap-1">
+                <button class="btn btn-sm btn-secondary" id="loadTemplateBtn">
+                  <i class="bi bi-file-text"></i> Load Template
+                </button>
+                <button class="btn btn-sm btn-outline" id="previewBtn">
+                  <i class="bi bi-eye"></i> Preview
+                </button>
+              </div>
+            </div>
+            <div class="card-body">
+              <!-- Recipients Info -->
+              <div class="d-flex align-center justify-between mb-2" style="padding: 0.75rem 1rem; background: var(--primary-light); border-radius: 10px;">
+                <span style="font-size: 0.875rem; font-weight: 600; color: var(--primary);">
+                  <i class="bi bi-people"></i> Recipients: <span id="composeRecipientCount">0</span> students
+                </span>
+                <span style="font-size: 0.75rem; color: var(--text-tertiary);">
+                  All students from the Student List
+                </span>
+              </div>
+
+              <!-- Subject -->
+              <div class="form-group">
+                <label for="emailSubject">Subject</label>
+                <input type="text" class="form-control" id="emailSubject"
+                  placeholder="e.g. Online Coding Assessment Invitation">
+              </div>
+
+              <!-- Link Mode -->
+              <div class="form-group">
+                <label>HackerRank Link Mode</label>
+                <div class="link-mode-toggle">
+                  <button class="link-mode-btn active" data-mode="common" id="commonLinkBtn">
+                    <i class="bi bi-link-45deg"></i> Common Link for All
+                  </button>
+                  <button class="link-mode-btn" data-mode="unique" id="uniqueLinkBtn">
+                    <i class="bi bi-link"></i> Unique Link per Student
+                  </button>
+                </div>
+              </div>
+
+              <!-- Common Link Input -->
+              <div class="form-group" id="commonLinkGroup">
+                <label for="commonLink">HackerRank Link</label>
+                <input type="url" class="form-control" id="commonLink"
+                  placeholder="https://www.hackerrank.com/tests/your-test-link">
+              </div>
+
+              <!-- Unique Links Input -->
+              <div class="form-group hidden" id="uniqueLinkGroup">
+                <label for="uniqueLinks">Unique Links (one per line, matching student order)</label>
+                <textarea class="form-control" id="uniqueLinks" rows="4"
+                  placeholder="https://www.hackerrank.com/tests/link-for-student-1&#10;https://www.hackerrank.com/tests/link-for-student-2&#10;..."></textarea>
+              </div>
+
+              <!-- Deadline -->
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="deadline">Deadline</label>
+                  <input type="datetime-local" class="form-control" id="deadline">
+                </div>
+                <div class="form-group">
+                  <label for="scheduleTime">Schedule Send (Optional)</label>
+                  <input type="datetime-local" class="form-control" id="scheduleTime">
+                </div>
+              </div>
+
+              <!-- Rich Text Editor -->
+              <div class="form-group">
+                <label>Email Body</label>
+                <div class="editor-toolbar" id="editorToolbar">
+                  <button class="toolbar-btn" data-cmd="bold" title="Bold"><i class="bi bi-type-bold"></i></button>
+                  <button class="toolbar-btn" data-cmd="italic" title="Italic"><i class="bi bi-type-italic"></i></button>
+                  <button class="toolbar-btn" data-cmd="underline" title="Underline"><i class="bi bi-type-underline"></i></button>
+                  <div class="separator"></div>
+                  <button class="toolbar-btn" data-cmd="insertUnorderedList" title="Bullet list"><i class="bi bi-list-ul"></i></button>
+                  <button class="toolbar-btn" data-cmd="insertOrderedList" title="Number list"><i class="bi bi-list-ol"></i></button>
+                  <div class="separator"></div>
+                  <button class="toolbar-btn" data-cmd="justifyLeft" title="Align left"><i class="bi bi-text-left"></i></button>
+                  <button class="toolbar-btn" data-cmd="justifyCenter" title="Align center"><i class="bi bi-text-center"></i></button>
+                  <div class="separator"></div>
+                  <button class="toolbar-btn" id="insertLinkBtn" title="Insert link"><i class="bi bi-link-45deg"></i></button>
+                  <button class="toolbar-btn" data-cmd="removeFormat" title="Clear formatting"><i class="bi bi-eraser"></i></button>
+                </div>
+                <div class="editor-content" id="emailEditor" contenteditable="true"
+                  data-placeholder="Compose your email here... Use {{variables}} for personalization"></div>
+
+                <div class="var-chips">
+                  <span>Insert variable:</span>
+                  <span class="var-chip" data-var="{{srn}}">{{srn}}</span>
+                  <span class="var-chip" data-var="{{email}}">{{email}}</span>
+                  <span class="var-chip" data-var="{{link}}">{{link}}</span>
+                  <span class="var-chip" data-var="{{deadline}}">{{deadline}}</span>
+                </div>
+              </div>
+
+              <!-- Send / Schedule Buttons -->
+              <div class="btn-group mt-2">
+                <button class="btn btn-success btn-lg" id="sendEmailBtn" disabled>
+                  <i class="bi bi-send-fill"></i> Send Emails Now
+                </button>
+                <button class="btn btn-outline btn-lg" id="scheduleEmailBtn" disabled>
+                  <i class="bi bi-calendar-plus"></i> Schedule Send
+                </button>
+              </div>
+
+              <!-- Progress Section (hidden until sending) -->
+              <div class="hidden" id="sendingProgress">
+                <div class="progress-wrapper">
+                  <div class="progress-header">
+                    <span id="progressLabel">Sending emails...</span>
+                    <span id="progressPercent">0%</span>
+                  </div>
+                  <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                  </div>
+                  <div class="progress-stats">
+                    <span><span class="dot sent"></span> Sent: <strong id="progressSent">0</strong></span>
+                    <span><span class="dot failed"></span> Failed: <strong id="progressFailed">0</strong></span>
+                    <span><span class="dot pending"></span> Remaining: <strong id="progressRemaining">0</strong></span>
+                  </div>
+                </div>
+                <p style="font-size: 0.8125rem; color: var(--text-tertiary); margin-top: 0.5rem;" id="currentSending"></p>
+              </div>
+
+              <!-- Send Complete -->
+              <div class="hidden" id="sendComplete">
+                <div style="text-align: center; padding: 2rem;">
+                  <i class="bi bi-check-circle-fill" style="font-size: 3rem; color: var(--success); display: block; margin-bottom: 0.75rem;"></i>
+                  <h4 style="font-size: 1.125rem; font-weight: 700; margin-bottom: 0.25rem;">Sending Complete!</h4>
+                  <p style="color: var(--text-secondary); margin-bottom: 1rem;" id="sendSummaryText"></p>
+                  <div class="btn-group" style="justify-content: center;">
+                    <button class="btn btn-outline" id="retryFailedBtn" style="display: none;">
+                      <i class="bi bi-arrow-repeat"></i> Retry Failed
+                    </button>
+                    <button class="btn btn-secondary" id="newEmailBtn">
+                      <i class="bi bi-pencil"></i> Compose New
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ═══ SECTION: Email Logs ═══ -->
+        <div class="content-section" id="section-logs">
+          <div class="card">
+            <div class="card-header">
+              <h3><i class="bi bi-clock-history"></i> Email Sending Logs</h3>
+              <button class="btn btn-sm btn-secondary" id="refreshLogsBtn">
+                <i class="bi bi-arrow-clockwise"></i> Refresh
+              </button>
+            </div>
+            <div class="card-body" style="padding: 0;">
+              <div id="logsEmpty" class="empty-state">
+                <i class="bi bi-inbox"></i>
+                <h4>No email logs yet</h4>
+                <p>Logs will appear here after sending emails</p>
+              </div>
+              <div id="logsContainer"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ═══ SECTION: Scheduled ═══ -->
+        <div class="content-section" id="section-scheduled">
+          <div class="card">
+            <div class="card-header">
+              <h3><i class="bi bi-calendar-event"></i> Scheduled Emails</h3>
+              <button class="btn btn-sm btn-secondary" id="refreshScheduledBtn">
+                <i class="bi bi-arrow-clockwise"></i> Refresh
+              </button>
+            </div>
+            <div class="card-body" style="padding: 0;">
+              <div id="scheduledEmpty" class="empty-state">
+                <i class="bi bi-calendar3"></i>
+                <h4>No scheduled emails</h4>
+                <p>Schedule emails from the Compose section</p>
+              </div>
+              <div id="scheduledContainer"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ═══ SECTION: Settings ═══ -->
+        <div class="content-section" id="section-settings">
+          <div class="card">
+            <div class="card-header">
+              <h3><i class="bi bi-gear"></i> Settings</h3>
+            </div>
+            <div class="card-body">
+              <div class="form-group">
+                <label>Appearance</label>
+                <div class="toggle-group">
+                  <label class="toggle-switch">
+                    <input type="checkbox" id="darkModeToggle">
+                    <span class="toggle-slider"></span>
+                  </label>
+                  <span class="toggle-label">Dark Mode</span>
+                </div>
+              </div>
+
+              <hr style="border: none; border-top: 1px solid var(--border-color); margin: 1.5rem 0;">
+
+              <div class="form-group">
+                <label>SMTP Configuration</label>
+                <p style="font-size: 0.8125rem; color: var(--text-tertiary); margin-bottom: 0.75rem;">
+                  SMTP settings are configured via the <code>.env</code> file on the server. Contact your system administrator to change these settings.
+                </p>
+                <div style="padding: 1rem; background: var(--bg-secondary); border-radius: 10px; font-size: 0.8125rem;">
+                  <p style="color: var(--text-secondary);"><strong>Host:</strong> Configured in .env</p>
+                  <p style="color: var(--text-secondary);"><strong>Port:</strong> Configured in .env</p>
+                  <p style="color: var(--text-secondary);"><strong>User:</strong> Configured in .env</p>
+                </div>
+              </div>
+
+              <hr style="border: none; border-top: 1px solid var(--border-color); margin: 1.5rem 0;">
+
+              <div class="form-group">
+                <label>About</label>
+                <div style="padding: 1rem; background: var(--bg-secondary); border-radius: 10px; font-size: 0.8125rem;">
+                  <p style="color: var(--text-secondary); margin-bottom: 0.25rem;"><strong>KLE Tech Bulk Email System</strong></p>
+                  <p style="color: var(--text-tertiary);">Version 1.0.0</p>
+                  <p style="color: var(--text-tertiary);">Built for KLE Technological University</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Scripts -->
+  <script src="/js/app.js"></script>
+  <script src="/js/upload.js"></script>
+  <script src="/js/editor.js"></script>
+  <script src="/js/dashboard.js"></script>
+</body>
+</html>
